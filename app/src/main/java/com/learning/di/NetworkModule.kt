@@ -1,5 +1,7 @@
 package com.learning.di
 
+import com.learning.data.network.imageservice.ImageApiService
+import com.learning.data.network.imageservice.ImageApiServiceImpl
 import com.learning.data.network.service.TempApiService
 import com.learning.data.network.service.TempApiServiceImpl
 import dagger.Module
@@ -50,5 +52,11 @@ object NetworkModule {
     @Singleton
     fun provideTempApiService(httpClient: HttpClient): TempApiService {
         return TempApiServiceImpl(httpClient)
+    }
+
+    @Provides
+    @Singleton
+    fun provideImageApiService(httpClient: HttpClient): ImageApiService {
+        return ImageApiServiceImpl(httpClient)
     }
 }

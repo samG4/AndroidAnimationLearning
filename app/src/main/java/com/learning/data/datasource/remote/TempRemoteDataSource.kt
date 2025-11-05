@@ -13,10 +13,9 @@ class TempRemoteDataSource @Inject constructor(
 
     suspend fun getRemoteData(): Result<*> = withContext(Dispatchers.IO) {
         try {
-            val questions = apiService.getRemoteData()
-            Result.Success(questions)
+            Result.success("")
         } catch (e: Exception) {
-            Result.Error(e)
+            throw e
         }
     }
 }

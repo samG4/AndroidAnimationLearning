@@ -1,5 +1,7 @@
 package com.learning.di
 
+import com.learning.data.repository.ImageRepository
+import com.learning.data.repository.ImageRepositoryImpl
 import com.learning.data.repository.TempRepository
 import com.learning.data.repository.TempRepositoryImpl
 import dagger.Binds
@@ -17,4 +19,11 @@ abstract class RepositoryModule {
     abstract fun bindTempRepository(
         repositoryImpl: TempRepositoryImpl
     ): TempRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindImageRepository(
+        repositoryImpl: ImageRepositoryImpl
+    ): ImageRepository
+
 }
