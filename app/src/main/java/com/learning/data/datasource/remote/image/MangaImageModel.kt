@@ -5,5 +5,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class MangaImage(
     val id: String,
-    val imageUrl: String
+    val image: String
 )

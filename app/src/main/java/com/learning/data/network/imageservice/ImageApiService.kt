@@ -35,12 +35,13 @@ class ImageApiServiceImpl(
             if (contentType?.match(ContentType.Application.Json) == true ||
                 contentType?.match(ContentType.Text.Plain) == true
             ) {
-                return response.body()
+                val data: List<MangaImage> = response.body()
+                return Result.success(data)
             } else {
-                throw IllegalArgumentException("Expected JSON response but got: $contentType")
+                return Result.failure(IllegalArgumentException("Expected JSON response but got: $contentType"))
             }
         } else {
-            throw Exception("HTTP ${response.status.value}: ${response.status.description}")
+            return Result.failure(Exception("HTTP ${response.status.value}: ${response.status.description}"))
         }
     }
 
