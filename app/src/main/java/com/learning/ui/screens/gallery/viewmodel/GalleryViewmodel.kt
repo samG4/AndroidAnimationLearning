@@ -3,6 +3,7 @@ package com.learning.ui.screens.gallery.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.learning.data.repository.ImageRepository
+import com.learning.ui.screens.gallery.states.GalleryEvent
 import com.learning.ui.screens.gallery.states.GalleryUiState
 import com.learning.usecases.GalleryUsecase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,6 +32,14 @@ class GalleryViewmodel @Inject constructor(
             when {
                 data.isEmpty() -> _uiState.value = GalleryUiState.Error("Unknown error")
                 else -> _uiState.value = GalleryUiState.Success(data)
+            }
+        }
+    }
+
+    fun notifyEvent(event: GalleryEvent) {
+        when (event) {
+            GalleryEvent.PullToRefresh -> {
+//                loadImages()
             }
         }
     }
