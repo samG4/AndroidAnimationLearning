@@ -16,12 +16,22 @@ import javax.inject.Inject
 class GalleryViewmodel @Inject constructor(
     val galleryUsecase: GalleryUsecase
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(GalleryUiState.Loading)
+    private val _uiState: MutableStateFlow<GalleryUiState> =
+        MutableStateFlow(GalleryUiState.Loading)
     val uiState: StateFlow<GalleryUiState> = _uiState.asStateFlow()
 
     init {
+        loadImages()
+    }
+
+    private fun loadImages() {
         viewModelScope.launch {
-            galleryUsecase.getImages()
+            _uiState.value = GalleryUiState.Loading
+            val data = galleryUsecase.getImages()
+            when {
+                data.isEmpty() -> _uiState.value = GalleryUiState.Error("Unknown error")
+                else -> _uiState.value = GalleryUiState.Success(data)
+            }
         }
     }
 }
