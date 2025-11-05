@@ -39,7 +39,11 @@ class GalleryViewmodel @Inject constructor(
     fun notifyEvent(event: GalleryEvent) {
         when (event) {
             GalleryEvent.PullToRefresh -> {
-//                loadImages()
+                loadImages()
+            }
+
+            is GalleryEvent.ImageClicked -> {
+
             }
         }
     }

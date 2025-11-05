@@ -200,7 +200,9 @@ fun GalleryContentScreen(
                     image = state.images[index],
                     modifier = Modifier
                         .fillMaxWidth(),
-                    onClick = { }
+                    onClick = {
+                        onEvent(GalleryEvent.ImageClicked(state.images[index]))
+                    }
                 )
             }
         }
