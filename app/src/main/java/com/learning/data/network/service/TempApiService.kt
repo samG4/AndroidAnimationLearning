@@ -7,6 +7,9 @@ interface TempApiService {
 }
 
 class TempApiServiceImpl(httpClient: HttpClient) : TempApiService {
+    companion object {
+        private const val BASE_URL = ""
+    }
     override suspend fun getRemoteData(): Result<*> {
         return Result.success("")
     }
