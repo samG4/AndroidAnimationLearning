@@ -1,4 +1,4 @@
-package com.learning.data.network
+package com.learning.data.network.service
 
 import io.ktor.client.HttpClient
 

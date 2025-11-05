@@ -1,7 +1,7 @@
 package com.learning.di
 
-import com.learning.data.network.TempApiService
-import com.learning.data.network.TempApiServiceImpl
+import com.learning.data.network.service.TempApiService
+import com.learning.data.network.service.TempApiServiceImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

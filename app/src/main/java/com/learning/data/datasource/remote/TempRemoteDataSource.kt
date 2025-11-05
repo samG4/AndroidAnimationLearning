@@ -1,6 +1,6 @@
 package com.learning.data.datasource.remote
 
-import com.learning.data.network.TempApiService
+import com.learning.data.network.service.TempApiService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
