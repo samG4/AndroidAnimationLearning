@@ -10,7 +10,9 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavOptions
 import androidx.navigation.NavType
+import androidx.navigation.Navigator
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -47,14 +49,13 @@ class MainActivity : ComponentActivity() {
                     GalleryBaseScreen(
                         onGalleryItemClick = { image ->
                             val encoded = Uri.encode(json.encodeToString(image))
-                            navController.navigate("detail/$encoded")
-                        },
+                            navController.navigate("detail/$encoded")                        },
                         sharedTransitionScope = this@SharedTransitionLayout
                     )
                 }
                 composable(
-                    "detail/{id}",
-                    arguments = listOf(navArgument("id") { type = NavType.StringType })
+                    "detail/{imageJson}",
+                    arguments = listOf(navArgument("imageJson") { type = NavType.StringType })
                 ) { backStackEntry ->
                     val encoded =
                         backStackEntry.arguments?.getString("imageJson") ?: return@composable
