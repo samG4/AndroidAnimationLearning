@@ -82,10 +82,19 @@ fun DetailScreen(
             Spacer(Modifier.height(16.dp))
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Category: ${image.category}")
-                Text("Score: ${image.score}")
-                Text("Popularity: ${image.popularity}")
-                Text("Published: ${Date(image.publishedChapterDate * 1000)}")
+                Text(
+                    "Category: ${image.category}",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text("Score: ${image.score}", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Popularity: ${image.popularity}",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    "Published: ${Date(image.publishedChapterDate * 1000)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
     }
