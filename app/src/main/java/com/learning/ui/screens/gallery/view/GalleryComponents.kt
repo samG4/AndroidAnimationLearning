@@ -99,7 +99,7 @@ fun GalleryImageItem(
         ) {
             Card(
                 modifier = Modifier
-                    .aspectRatio(listOf(0.7f, 0.8f, 1f, 1.2f, 1.4f).random())
+                    .aspectRatio(image.aspectRatio)
                     .clickable(enabled = onClick != null) { onClick?.invoke() },
                 shape = RoundedCornerShape(cornerRadius),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)

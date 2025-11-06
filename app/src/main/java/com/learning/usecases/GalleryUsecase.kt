@@ -12,7 +12,10 @@ class GalleryUsecaseImpl @Inject constructor(
     private val repository: ImageRepository
 ) : GalleryUsecase {
     override suspend fun getImages(): List<MangaImage> {
-        return repository.getImages()
+        return repository.getImages().map {
+            it.aspectRatio = listOf(0.7f, 0.8f, 1f, 1.2f, 1.4f).random()
+            it
+        }
     }
 
 }

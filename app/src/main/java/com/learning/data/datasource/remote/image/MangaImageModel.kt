@@ -11,4 +11,6 @@ data class MangaImage(
     val title: String,
     val publishedChapterDate: Long,
     val category: String
-)
+) {
+    var aspectRatio = 1f
+}
