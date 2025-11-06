@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -97,12 +99,13 @@ fun ExpenseSheet(
     } else {
         null
     }
-    Scaffold { padding ->
+    Scaffold() { padding ->
         Column(
             modifier = modifier
-                .padding(padding)
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface)
+                .background(Color.White)
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
             Column(
@@ -127,7 +130,6 @@ fun ExpenseSheet(
                     if (isExpanded) {
                         ExpenseEditView(
                             modifier = Modifier
-                                .zIndex(10f)
                                 .graphicsLayer {
                                     renderEffect = null
                                 },
@@ -140,7 +142,11 @@ fun ExpenseSheet(
                     } else {
                         ExpenseRow(
                             expense = item,
-                            onEdit = onEvent,
+                            onEdit = { event ->
+                                if (isAnyTrackSelected)
+                                    return@ExpenseRow
+                                onEvent(event)
+                            },
                             showDivider = index != expenses.lastIndex,
                             sharedTransitionScope = sharedTransitionScope,
                             animatedContentScope = this,
@@ -181,7 +187,7 @@ private fun HeaderRow() {
 }
 
 @Composable
-private fun HeaderCell(
+fun HeaderCell(
     modifier: Modifier,
     text: String,
     @DrawableRes resId: Int,
@@ -268,7 +274,7 @@ private fun ExpenseRow(
                         )
                 )
                 Row(
-                    modifier =  Modifier
+                    modifier = Modifier
                         .weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween

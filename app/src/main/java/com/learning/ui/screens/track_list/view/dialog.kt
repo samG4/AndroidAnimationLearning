@@ -43,10 +43,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.learning.R
 import com.learning.ui.screens.track_list.states.TrackEvent
 import com.learning.ui.screens.track_list.states.TrackUiModel
 import com.learning.ui.screens.track_list.states.TrackingData
 import com.learning.ui.screens.track_list.viewmodel.TrackingDataViewModel
+import okhttp3.internal.http2.Header
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -63,56 +65,86 @@ fun ExpenseEditView(
     var method by remember { mutableStateOf(expense.method) }
 
     with(sharedTransitionScope) {
-        // Use a Surface for elevation and shape, mimicking the dialog
-        Surface(
-            color = Color.White,
+        Box(
             modifier = modifier
                 .fillMaxWidth()
+                .background(color = Color.White)
                 .sharedElement(
                     rememberSharedContentState(key = "card-${expense.id}"),
                     animatedVisibilityScope = animatedContentScope
                 )
                 .padding(vertical = 8.dp),
-            shape = MaterialTheme.shapes.large,
-            tonalElevation = 6.dp
         ) {
             Column(
                 Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                OutlinedTextField(
-                    value = expenseName,
-                    onValueChange = { expenseName = it },
-                    label = { Text("Expense") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .sharedElement(
-                            rememberSharedContentState(key = "expense-${expense.id}"),
-                            animatedVisibilityScope = animatedContentScope
-                        )
-                )
-                OutlinedTextField(
-                    value = method,
-                    onValueChange = { method = it },
-                    label = { Text("Method") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .sharedElement(
-                            rememberSharedContentState(key = "method-${expense.id}"),
-                            animatedVisibilityScope = animatedContentScope
-                        )
-                )
-                OutlinedTextField(
-                    value = amount,
-                    onValueChange = { amount = it },
-                    label = { Text("Amount") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .sharedElement(
-                            rememberSharedContentState(key = "amount-${expense.id}"),
-                            animatedVisibilityScope = animatedContentScope
-                        )
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    HeaderCell(
+                        modifier = Modifier.weight(1f), "Expense",
+                        resId = R.drawable.ic_expense
+                    )
+                    OutlinedTextField(
+                        value = expenseName,
+                        maxLines = 1,
+                        onValueChange = { expenseName = it },
+                        modifier = Modifier
+                            .weight(2f)
+                            .sharedElement(
+                                rememberSharedContentState(key = "expense-${expense.id}"),
+                                animatedVisibilityScope = animatedContentScope
+                            )
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    HeaderCell(
+                        modifier = Modifier.weight(1f), "Method",
+                        resId = R.drawable.ic_category
+                    )
+                    OutlinedTextField(
+                        value = method,
+                        maxLines = 1,
+                        onValueChange = { method = it },
+                        modifier = Modifier
+                            .weight(2f)
+                            .sharedElement(
+                                rememberSharedContentState(key = "method-${expense.id}"),
+                                animatedVisibilityScope = animatedContentScope
+                            )
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    HeaderCell(
+                        modifier = Modifier.weight(1f), "Amount",
+                        resId = R.drawable.ic_amount
+                    )
+                    OutlinedTextField(
+                        value = amount,
+                        maxLines = 1,
+                        onValueChange = {
+                            amount = it
+                        },
+                        modifier = Modifier
+                            .weight(2f)
+                            .sharedElement(
+                                rememberSharedContentState(key = "amount-${expense.id}"),
+                                animatedVisibilityScope = animatedContentScope
+                            )
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = { onEvent(TrackEvent.DialogClosed) }) { Text("Cancel") }
@@ -123,108 +155,6 @@ fun ExpenseEditView(
                         )
                         onEvent(TrackEvent.UpdateData(updatedExpense))
                     }) { Text("Done") }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalSharedTransitionApi::class)
-@Composable
-fun ExpenseEditDialogShared(
-    expense: TrackingData?,
-    onEvent: (TrackEvent) -> Unit,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedContentScope: AnimatedContentScope
-) {
-    if (expense == null) {
-        return
-    }
-    var amount by remember { mutableStateOf(expense.amount) }
-    var expenseName by remember { mutableStateOf(expense.expense) }
-    var method by remember { mutableStateOf(expense.method) }
-
-    Box(
-        Modifier
-            .fillMaxSize()
-            .blur(16.dp)
-    )
-
-    Box(
-        Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        with(sharedTransitionScope) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth(0.9f)
-                    .sharedElement(
-                        rememberSharedContentState(key = "card-${expense.id}"),
-                        animatedVisibilityScope = animatedContentScope
-                    ),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.background,
-                tonalElevation = 6.dp
-            ) {
-                Column(
-                    Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedTextField(
-                        value = expenseName,
-                        onValueChange = {
-                            expenseName = it
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .sharedElement(
-                                rememberSharedContentState(key = "expense-${expense.id}"),
-                                animatedVisibilityScope = animatedContentScope
-                            )
-                    )
-                    OutlinedTextField(
-                        value = method,
-                        onValueChange = {
-                            method = it
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .sharedElement(
-                                rememberSharedContentState(key = "method-${expense.id}"),
-                                animatedVisibilityScope = animatedContentScope
-                            )
-                    )
-                    OutlinedTextField(
-                        value = amount,
-                        onValueChange = {
-                            amount = it
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .sharedElement(
-                                rememberSharedContentState(key = "amount-${expense.id}"),
-                                animatedVisibilityScope = animatedContentScope
-                            )
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = {
-                            onEvent(TrackEvent.DialogClosed)
-                        }) { Text("Cancel") }
-                        Spacer(Modifier.width(8.dp))
-                        Button(onClick = {
-                            onEvent(
-                                TrackEvent.UpdateData(
-                                    TrackingData(
-                                        id = expense.id,
-                                        expense = expenseName,
-                                        method = method,
-                                        amount = amount
-                                    )
-                                )
-                            )
-                        }) { Text("Done") }
-                    }
                 }
             }
         }
