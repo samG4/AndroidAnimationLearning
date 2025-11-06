@@ -50,12 +50,96 @@ import com.learning.ui.screens.track_list.viewmodel.TrackingDataViewModel
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun ExpenseEditDialogShared(
+fun ExpenseEditView(
+    isVisible: Boolean,
     expense: TrackingData,
     onEvent: (TrackEvent) -> Unit,
     sharedTransitionScope: SharedTransitionScope,
     animatedContentScope: AnimatedContentScope
 ) {
+    var amount by remember { mutableStateOf(expense.amount) }
+    var expenseName by remember { mutableStateOf(expense.expense) }
+    var method by remember { mutableStateOf(expense.method) }
+
+    with(sharedTransitionScope) {
+        // Use a Surface for elevation and shape, mimicking the dialog
+        Surface(
+            color = Color.White,
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(if (isVisible) 1f else 0f)
+                .sharedElement(
+                    rememberSharedContentState(key = "card-${expense.id}"),
+                    animatedVisibilityScope = animatedContentScope
+                )
+                .padding(vertical = 8.dp),
+            shape = MaterialTheme.shapes.large,
+            tonalElevation = 6.dp
+        ) {
+            Column(
+                Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedTextField(
+                    value = expenseName,
+                    onValueChange = { expenseName = it },
+                    label = { Text("Expense") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .sharedElement(
+                            rememberSharedContentState(key = "expense-${expense.id}"),
+                            animatedVisibilityScope = animatedContentScope
+                        )
+                )
+                OutlinedTextField(
+                    value = method,
+                    onValueChange = { method = it },
+                    label = { Text("Method") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .sharedElement(
+                            rememberSharedContentState(key = "method-${expense.id}"),
+                            animatedVisibilityScope = animatedContentScope
+                        )
+                )
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = { amount = it },
+                    label = { Text("Amount") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .sharedElement(
+                            rememberSharedContentState(key = "amount-${expense.id}"),
+                            animatedVisibilityScope = animatedContentScope
+                        )
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { onEvent(TrackEvent.DialogClosed) }) { Text("Cancel") }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = {
+                        val updatedExpense = expense.copy(
+                            expense = expenseName, method = method, amount = amount
+                        )
+                        onEvent(TrackEvent.UpdateData(updatedExpense))
+                    }) { Text("Done") }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun ExpenseEditDialogShared(
+    expense: TrackingData?,
+    onEvent: (TrackEvent) -> Unit,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedContentScope: AnimatedContentScope
+) {
+    if (expense == null) {
+        return
+    }
     var amount by remember { mutableStateOf(expense.amount) }
     var expenseName by remember { mutableStateOf(expense.expense) }
     var method by remember { mutableStateOf(expense.method) }
@@ -75,7 +159,7 @@ fun ExpenseEditDialogShared(
                 modifier = Modifier
                     .fillMaxWidth(0.9f)
                     .sharedElement(
-                        rememberSharedContentState(key = "card-${expense.expense}"),
+                        rememberSharedContentState(key = "card-${expense.id}"),
                         animatedVisibilityScope = animatedContentScope
                     ),
                 shape = RoundedCornerShape(16.dp),
@@ -94,7 +178,7 @@ fun ExpenseEditDialogShared(
                         modifier = Modifier
                             .fillMaxWidth()
                             .sharedElement(
-                                rememberSharedContentState(key = "expense-${expense.expense}"),
+                                rememberSharedContentState(key = "expense-${expense.id}"),
                                 animatedVisibilityScope = animatedContentScope
                             )
                     )
@@ -103,9 +187,10 @@ fun ExpenseEditDialogShared(
                         onValueChange = {
                             method = it
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
                             .sharedElement(
-                                rememberSharedContentState(key = "expense-${expense.method}"),
+                                rememberSharedContentState(key = "method-${expense.id}"),
                                 animatedVisibilityScope = animatedContentScope
                             )
                     )
@@ -114,9 +199,10 @@ fun ExpenseEditDialogShared(
                         onValueChange = {
                             amount = it
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
                             .sharedElement(
-                                rememberSharedContentState(key = "expense-${expense.amount}"),
+                                rememberSharedContentState(key = "amount-${expense.id}"),
                                 animatedVisibilityScope = animatedContentScope
                             )
                     )

@@ -1,5 +1,6 @@
 package com.learning.ui.screens.track_list.viewmodel
 
+import androidx.compose.animation.core.copy
 import androidx.lifecycle.ViewModel
 import com.learning.ui.screens.track_list.states.TrackEvent
 import com.learning.ui.screens.track_list.states.TrackUiModel
@@ -38,19 +39,24 @@ class TrackingDataViewModel @Inject constructor() : ViewModel() {
     fun notifyTrackingDataChange(trackEvent: TrackEvent) {
         when (trackEvent) {
             is TrackEvent.EventClicked -> {
-                _uiState.value = ShowEditDialog(trackEvent.data)
+                val currentState = _uiState.value
+                if (currentState is TrackUiModel.Data) {
+                    _uiState.value = currentState.copy(
+                        selectedTrack = trackEvent.data
+                    )
+                }
             }
 
             is TrackEvent.UpdateData -> {
-                val index = trackingListData.indexOfFirst{ it.id == trackEvent.data.id }
+                val index = trackingListData.indexOfFirst { it.id == trackEvent.data.id }
                 if (index > -1) {
                     trackingListData[index] = trackEvent.data
                 }
-                _uiState.value = TrackUiModel.Data(trackingListData)
+                _uiState.value = TrackUiModel.Data(trackingListData, selectedTrack = null)
             }
 
             TrackEvent.DialogClosed -> {
-                _uiState.value = TrackUiModel.Data(trackingListData)
+                _uiState.value = TrackUiModel.Data(trackingListData, selectedTrack = null)
             }
         }
     }

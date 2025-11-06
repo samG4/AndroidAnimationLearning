@@ -1,11 +1,19 @@
 package com.learning.ui.screens.track_list.view
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,32 +55,20 @@ fun TrackSheetList(
 ) {
     val viewModel: TrackingDataViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-
     when (val ui = state) {
         is TrackUiModel.Data -> {
             ExpenseSheet(
+                modifier = modifier,
                 expenses = ui.data,
-                onEvent = { event ->
-                    viewModel.notifyTrackingDataChange(event)
-                },
-                sharedTransitionScope = sharedTransitionScope,
-                animatedContentScope = animatedContentScope
+                selectedTrack = ui.selectedTrack,
+                onEvent = viewModel::notifyTrackingDataChange,
+                sharedTransitionScope = sharedTransitionScope
             )
         }
 
-        is TrackUiModel.ShowEditDialog -> {
-
-            ExpenseEditDialogShared(
-                expense = ui.selected,
-                onEvent = {
-                    viewModel.notifyTrackingDataChange(TrackEvent.DialogClosed)
-                },
-                sharedTransitionScope = sharedTransitionScope,
-                animatedContentScope = animatedContentScope
-            )
+        is TrackUiModel.Loading -> { /* Your loading state */
         }
     }
-
 }
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -80,25 +77,49 @@ fun ExpenseSheet(
     modifier: Modifier = Modifier,
     expenses: List<TrackingData>,
     onEvent: (TrackEvent) -> Unit,
+    selectedTrack: TrackingData?,
     sharedTransitionScope: SharedTransitionScope,
-    animatedContentScope: AnimatedContentScope
 ) {
-    Column(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        HeaderRow()
-        HorizontalDivider(thickness = 1.dp, color = Color(0xFFE5E5E5))
-        expenses.forEachIndexed { index, item ->
-            ExpenseRow(
-                expense = item,
-                onEdit = onEvent,
-                showDivider = index != expenses.lastIndex,
-                sharedTransitionScope = sharedTransitionScope,
-                animatedContentScope = animatedContentScope,
-            )
+    Box(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            HeaderRow()
+            HorizontalDivider(thickness = 1.dp, color = Color(0xFFE5E5E5))
+            expenses.forEachIndexed { index, item ->
+                AnimatedContent(
+                    targetState = selectedTrack?.id == item.id,
+                    label = "expense-item-animation",
+                    transitionSpec = {
+                        (fadeIn(animationSpec = tween(300)) togetherWith
+                                fadeOut(animationSpec = tween(300)))
+                            .using(SizeTransform(clip = true))
+                    }
+                ) { isExpanded ->
+                    if (isExpanded) {
+                        ExpenseEditView(
+                            isVisible = true,
+                            expense = item,
+                            onEvent = onEvent,
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedContentScope = this
+                        )
+                    } else {
+                        ExpenseRow(
+                            expense = item,
+                            onEdit = onEvent,
+                            showDivider = index != expenses.lastIndex,
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedContentScope = this,
+                        )
+                    }
+                }
+            }
         }
+
     }
 }
 
@@ -163,7 +184,7 @@ private fun ExpenseRow(
                     modifier = Modifier
                         .weight(1.5f)
                         .sharedElement(
-                            rememberSharedContentState(key = "expense-${expense.expense}"),
+                            rememberSharedContentState(key = "expense-${expense.id}"),
                             animatedVisibilityScope = animatedContentScope
                         )
                 )
@@ -175,7 +196,7 @@ private fun ExpenseRow(
                     modifier = Modifier
                         .weight(1.2f)
                         .sharedElement(
-                            rememberSharedContentState(key = "method-${expense.expense}"),
+                            rememberSharedContentState(key = "method-${expense.id}"),
                             animatedVisibilityScope = animatedContentScope
                         )
                 )
@@ -187,7 +208,7 @@ private fun ExpenseRow(
                     modifier = Modifier
                         .weight(1f)
                         .sharedElement(
-                            rememberSharedContentState(key = "method-${expense.expense}"),
+                            rememberSharedContentState(key = "amount-${expense.id}"),
                             animatedVisibilityScope = animatedContentScope
                         ),
                     textAlign = androidx.compose.ui.text.style.TextAlign.End
