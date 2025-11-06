@@ -1,6 +1,7 @@
 package com.learning.ui.screens.gallery.view
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.LinearEasing
@@ -10,6 +11,8 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandIn
+import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -75,6 +78,8 @@ fun GalleryImageItem(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 8.dp,
     onClick: (() -> Unit)? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope,
+
     sharedTransitionScope: SharedTransitionScope,
 ) {
     val painter = rememberAsyncImagePainter(
@@ -87,72 +92,71 @@ fun GalleryImageItem(
         contentScale = ContentScale.Crop
     )
 
-    AnimatedVisibility(visible = true) {
-        with(sharedTransitionScope) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
+
+    with(sharedTransitionScope) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Card(
+                modifier = Modifier
+                    .aspectRatio(listOf(0.7f, 0.8f, 1f, 1.2f, 1.4f).random())
+                    .clickable(enabled = onClick != null) { onClick?.invoke() },
+                shape = RoundedCornerShape(cornerRadius),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
-                Card(
-                    modifier = Modifier
-                        .aspectRatio(listOf(0.7f, 0.8f, 1f, 1.2f, 1.4f).random())
-                        .clickable(enabled = onClick != null) { onClick?.invoke() },
-                    shape = RoundedCornerShape(cornerRadius),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        Image(
-                            painter = painter,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .sharedElement(
-                                    sharedContentState = rememberSharedContentState("image_${image.id}"),
-                                    animatedVisibilityScope = this@AnimatedVisibility,
-                                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Image(
+                        painter = painter,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .sharedElement(
+                                sharedContentState = rememberSharedContentState("image_${image.id}"),
+                                animatedVisibilityScope = animatedVisibilityScope,
+                            )
 
-                        )
+                    )
 
-                        when (painter.state) {
-                            is AsyncImagePainter.State.Loading -> {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .shimmerEffect()
-                                )
-                            }
-
-                            is AsyncImagePainter.State.Error -> {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(Color.LightGray),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Image(
-                                        painter = painterResource(R.drawable.ic_launcher_background),
-                                        contentDescription = null
-                                    )
-                                }
-                            }
-
-                            else -> Unit
+                    when (painter.state) {
+                        is AsyncImagePainter.State.Loading -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .shimmerEffect()
+                            )
                         }
+
+                        is AsyncImagePainter.State.Error -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(Color.LightGray),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.ic_launcher_background),
+                                    contentDescription = null
+                                )
+                            }
+                        }
+
+                        else -> Unit
                     }
                 }
-                Text(
-                    text = image.title,
-                    style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .padding(top = 8.dp, bottom = 12.dp)
-                        .sharedElement(
-                            sharedContentState = rememberSharedContentState("text_${image.id}"),
-                            animatedVisibilityScope = this@AnimatedVisibility,
-                        )
-                )
             }
+            Text(
+                text = image.title,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(top = 8.dp, bottom = 12.dp)
+                    .sharedElement(
+                        sharedContentState = rememberSharedContentState("text_${image.id}"),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    )
+            )
         }
     }
 }
@@ -202,6 +206,7 @@ fun GalleryContentScreen(
     state: GalleryUiState.Success,
     onEvent: (GalleryEvent) -> Unit,
     sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     val refreshState = rememberPullToRefreshState()
@@ -239,6 +244,7 @@ fun GalleryContentScreen(
                     modifier = Modifier
                         .fillMaxWidth(),
                     sharedTransitionScope = sharedTransitionScope,
+                    animatedVisibilityScope = animatedVisibilityScope,
                     onClick = {
                         onEvent(GalleryEvent.ImageClicked(state.images[index]))
                     }

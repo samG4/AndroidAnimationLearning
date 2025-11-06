@@ -1,11 +1,14 @@
 package com.learning.ui.screens.detail.view
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandIn
+import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,55 +35,57 @@ import java.util.Date
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun DetailScreen(image: MangaImage, sharedTransitionScope: SharedTransitionScope) {
-    AnimatedVisibility(visible = true, label = "DetailScreen") {
-        with(sharedTransitionScope) {
-            Column(
+fun DetailScreen(
+    image: MangaImage,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope
+) {
+    with(sharedTransitionScope) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+        ) {
+
+            Text(
+                text = image.title,
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
-            ) {
+                    .padding(vertical = 16.dp)
+                    .sharedElement(
+                        sharedContentState = rememberSharedContentState("text_${image.id}"),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                        boundsTransform = { _, _ ->
+                            tween(500, easing = LinearOutSlowInEasing)
+                        }
+                    )
+            )
 
-                Text(
-                    text = image.title,
-                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                    modifier = Modifier
-                        .padding(vertical = 16.dp)
-                        .sharedElement(
-                            sharedContentState = rememberSharedContentState("text_${image.id}"),
-                            animatedVisibilityScope = this@AnimatedVisibility,
-                            boundsTransform = { _, _ ->
-                                tween(500, easing = LinearOutSlowInEasing)
-                            }
-                        )
-                )
+            Image(
+                painter = rememberAsyncImagePainter(image.image),
+                contentDescription = image.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(3f / 4f)
+                    .clip(RoundedCornerShape(0.dp))
+                    .sharedElement(
+                        sharedContentState = rememberSharedContentState("image_${image.id}"),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                        boundsTransform = { _, _ ->
+                            tween(600, easing = FastOutSlowInEasing)
+                        }
+                    )
+            )
 
-                Image(
-                    painter = rememberAsyncImagePainter(image.image),
-                    contentDescription = image.title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(3f / 4f)
-                        .clip(RoundedCornerShape(0.dp))
-                        .sharedElement(
-                            sharedContentState = rememberSharedContentState("image_${image.id}"),
-                            animatedVisibilityScope = this@AnimatedVisibility,
-                            boundsTransform = { _, _ ->
-                                tween(600, easing = FastOutSlowInEasing)
-                            }
-                        )
-                )
+            Spacer(Modifier.height(16.dp))
 
-                Spacer(Modifier.height(16.dp))
-
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Category: ${image.category}")
-                    Text("Score: ${image.score}")
-                    Text("Popularity: ${image.popularity}")
-                    Text("Published: ${Date(image.publishedChapterDate * 1000)}")
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Category: ${image.category}")
+                Text("Score: ${image.score}")
+                Text("Popularity: ${image.popularity}")
+                Text("Published: ${Date(image.publishedChapterDate * 1000)}")
             }
         }
     }

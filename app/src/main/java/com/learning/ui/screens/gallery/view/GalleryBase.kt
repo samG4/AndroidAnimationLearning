@@ -1,5 +1,6 @@
 package com.learning.ui.screens.gallery.view
 
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.Box
@@ -27,17 +28,23 @@ import com.learning.ui.screens.gallery.viewmodel.GalleryViewmodel
 @Composable
 fun GalleryBaseScreen(
     modifier: Modifier = Modifier,
+    state: GalleryUiState,
+    animatedVisibilityScope: AnimatedVisibilityScope,
+    onEvent: (GalleryEvent) -> Unit,
     onGalleryItemClick: (MangaImage) -> Unit,
     sharedTransitionScope: SharedTransitionScope
 ) {
-    val viewModel: GalleryViewmodel = hiltViewModel()
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    GalleryScreen(state = state, modifier = modifier, sharedTransitionScope = sharedTransitionScope) { event ->
+    GalleryScreen(
+        state = state,
+        modifier = modifier,
+        animatedVisibilityScope = animatedVisibilityScope,
+        sharedTransitionScope = sharedTransitionScope
+    ) { event ->
         if (event is GalleryEvent.ImageClicked) {
             onGalleryItemClick(event.image)
             return@GalleryScreen
         }
-        viewModel.notifyEvent(event)
+        onEvent(event)
     }
 }
 
@@ -46,6 +53,7 @@ fun GalleryBaseScreen(
 fun GalleryScreen(
     modifier: Modifier = Modifier,
     state: GalleryUiState,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     sharedTransitionScope: SharedTransitionScope,
     onEvent: (GalleryEvent) -> Unit,
 ) {
@@ -57,7 +65,7 @@ fun GalleryScreen(
         }
 
         is GalleryUiState.Success -> {
-            GalleryContentScreen(modifier, state, onEvent, sharedTransitionScope)
+            GalleryContentScreen(modifier, state, onEvent, sharedTransitionScope, animatedVisibilityScope)
         }
 
         is GalleryUiState.Error -> {
