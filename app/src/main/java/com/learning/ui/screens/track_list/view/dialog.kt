@@ -51,7 +51,8 @@ import com.learning.ui.screens.track_list.viewmodel.TrackingDataViewModel
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun ExpenseEditView(
-    isVisible: Boolean,
+    modifier: Modifier = Modifier,
+    isVisible: Boolean = true,
     expense: TrackingData,
     onEvent: (TrackEvent) -> Unit,
     sharedTransitionScope: SharedTransitionScope,
@@ -65,9 +66,8 @@ fun ExpenseEditView(
         // Use a Surface for elevation and shape, mimicking the dialog
         Surface(
             color = Color.White,
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth()
-                .alpha(if (isVisible) 1f else 0f)
                 .sharedElement(
                     rememberSharedContentState(key = "card-${expense.id}"),
                     animatedVisibilityScope = animatedContentScope
