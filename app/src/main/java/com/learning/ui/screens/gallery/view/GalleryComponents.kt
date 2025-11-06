@@ -1,6 +1,10 @@
 package com.learning.ui.screens.gallery.view
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -12,10 +16,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -24,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -44,6 +52,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImagePainter
@@ -58,12 +68,14 @@ import com.learning.ui.screens.gallery.states.GalleryUiState
 import kotlinx.coroutines.delay
 
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun GalleryImageItem(
     image: MangaImage,
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 8.dp,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    sharedTransitionScope: SharedTransitionScope,
 ) {
     val painter = rememberAsyncImagePainter(
         model = ImageRequest.Builder(LocalContext.current)
@@ -75,48 +87,71 @@ fun GalleryImageItem(
         contentScale = ContentScale.Crop
     )
 
-    Card(
-        modifier = Modifier
-            .aspectRatio(listOf(0.7f, 0.8f, 1f, 1.2f, 1.4f).random())
-            .clickable(enabled = onClick != null) { onClick?.invoke() },
-        shape = RoundedCornerShape(cornerRadius),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Image(
-                painter = painter,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-
-            )
-
-            when (painter.state) {
-                is AsyncImagePainter.State.Loading -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(8.dp))
-                            .shimmerEffect()
-                    )
-                }
-
-                is AsyncImagePainter.State.Error -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.LightGray),
-                        contentAlignment = Alignment.Center
-                    ) {
+    AnimatedVisibility(visible = true) {
+        with(sharedTransitionScope) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Card(
+                    modifier = Modifier
+                        .aspectRatio(listOf(0.7f, 0.8f, 1f, 1.2f, 1.4f).random())
+                        .clickable(enabled = onClick != null) { onClick?.invoke() },
+                    shape = RoundedCornerShape(cornerRadius),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         Image(
-                            painter = painterResource(R.drawable.ic_launcher_background),
-                            contentDescription = null
+                            painter = painter,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .sharedElement(
+                                    sharedContentState = rememberSharedContentState("image_${image.id}"),
+                                    animatedVisibilityScope = this@AnimatedVisibility,
+                                )
+
                         )
+
+                        when (painter.state) {
+                            is AsyncImagePainter.State.Loading -> {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .shimmerEffect()
+                                )
+                            }
+
+                            is AsyncImagePainter.State.Error -> {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(Color.LightGray),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.ic_launcher_background),
+                                        contentDescription = null
+                                    )
+                                }
+                            }
+
+                            else -> Unit
+                        }
                     }
                 }
-
-                else -> Unit
+                Text(
+                    text = image.title,
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .padding(top = 8.dp, bottom = 12.dp)
+                        .sharedElement(
+                            sharedContentState = rememberSharedContentState("text_${image.id}"),
+                            animatedVisibilityScope = this@AnimatedVisibility,
+                        )
+                )
             }
         }
     }
@@ -160,15 +195,18 @@ fun CustomPullRefreshIndicator(
 }
 
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun GalleryContentScreen(
     modifier: Modifier,
     state: GalleryUiState.Success,
-    onEvent: (GalleryEvent) -> Unit
+    onEvent: (GalleryEvent) -> Unit,
+    sharedTransitionScope: SharedTransitionScope,
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     val refreshState = rememberPullToRefreshState()
     val pullOffset = refreshState.distanceFraction * 120f
+
     Box(
         modifier = Modifier
             .pullToRefresh(
@@ -200,6 +238,7 @@ fun GalleryContentScreen(
                     image = state.images[index],
                     modifier = Modifier
                         .fillMaxWidth(),
+                    sharedTransitionScope = sharedTransitionScope,
                     onClick = {
                         onEvent(GalleryEvent.ImageClicked(state.images[index]))
                     }
@@ -212,7 +251,6 @@ fun GalleryContentScreen(
             modifier = Modifier.align(Alignment.TopCenter)
         )
     }
-
     if (isRefreshing) {
         LaunchedEffect(Unit) {
             onEvent(GalleryEvent.PullToRefresh)
